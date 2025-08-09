@@ -1,0 +1,71 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.impute import SimpleImputer
+
+# New dataset (still 5 rows so output stays same shape)
+data = {
+    'Age': [28, 19, 42, None, 31],
+    'Salary': [40000, 35000, None, 47000, 90000],
+    'Department': ['Finance', 'IT', 'IT', 'Finance', 'HR'],
+    'Purchased': ['No', 'Yes', 'No', 'Yes', 'Yes'],
+    'Gender': ['Male', 'Female', 'Male', 'Female', 'Male']
+}
+
+df = pd.DataFrame(data)
+print("Before preprocessing dataset:\n", df)
+
+# Handle missing values
+imputer = SimpleImputer(strategy='mean')
+df[['Age', 'Salary']] = imputer.fit_transform(df[['Age', 'Salary']])
+
+# Label encoding
+label_encoder = LabelEncoder()
+for col in ['Department', 'Purchased', 'Gender']:
+    df[col] = label_encoder.fit_transform(df[col])
+
+# Scaling
+scaler = StandardScaler()
+df[['Age', 'Salary']] = scaler.fit_transform(df[['Age', 'Salary']])
+
+print("\nAfter preprocessing (only numerical data):\n", df)
+
+# Split
+X = df.drop('Purchased', axis=1)
+y = df['Purchased']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("\nX_train:\n", X_train)
+print("\ny_train:\n", y_train)
+
+# -------- Graphs after printing --------
+
+# Before preprocessing histograms
+raw_data = {
+    'Age': [28, 19, 42, None, 31],
+    'Salary': [40000, 35000, None, 47000, 90000]
+}
+raw_df = pd.DataFrame(raw_data)
+
+plt.figure(figsize=(12,5))
+plt.subplot(1, 2, 1)
+sns.histplot(raw_df['Age'], kde=True)
+plt.title('Age Distribution (Before Preprocessing)')
+
+plt.subplot(1, 2, 2)
+sns.histplot(raw_df['Salary'], kde=True)
+plt.title('Salary Distribution (Before Preprocessing)')
+plt.show()
+
+# After preprocessing histograms
+plt.figure(figsize=(12,5))
+plt.subplot(1, 2, 1)
+sns.histplot(df['Age'], kde=True, color='orange')
+plt.title('Age Distribution (After Scaling)')
+
+plt.subplot(1, 2, 2)
+sns.histplot(df['Salary'], kde=True, color='orange')
+plt.title('Salary Distribution (After Scaling)')
+plt.show()
